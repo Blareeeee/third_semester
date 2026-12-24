@@ -1,9 +1,9 @@
-CFLAGS = -std=c11 -D_GNU_SOURCE -Wall -Wextra -O2
+CFLAGS = -std=c11 -Wall -Wextra -O2
 
 all: server client
 
-server: server.c game.h
-client: client.c game.h
+server client: %: %.c game.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) $< $(LDFLAGS) $(LDLIBS) -o $@
 
 clean:
 	rm -f server client

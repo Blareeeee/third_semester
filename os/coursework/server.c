@@ -1,7 +1,9 @@
 #include "game.h"
 #include <stdarg.h>
 #include <sys/file.h>
+#ifdef __linux__
 #include <sys/random.h>
+#endif
 
 typedef struct {
     char name[32], secret[5];
@@ -83,10 +85,14 @@ static void connect_player(pid_t pid) {
 static int make_secret(char secret[5]) {
     int used[10] = {0};
     for (int i = 0; i < 4;) {
+#ifdef __APPLE__
+        unsigned n = arc4random_uniform(10);
+#else
         unsigned char n;
         if (getrandom(&n, 1, 0) != 1) return -1;
         if (n >= 250) continue;
         n %= 10;
+#endif
         if (used[n] || (!i && !n)) continue;
         used[n] = 1;
         secret[i++] = '0' + n;
@@ -196,12 +202,15 @@ int main(void) {
         return 1;
     }
     if (mkfifo(LOBBY, 0600) && errno != EEXIST) { perror("mkfifo"); return 1; }
-    int fd = open(LOBBY, O_RDWR | O_NONBLOCK | O_NOFOLLOW);
+    int fd = open(LOBBY, O_RDONLY | O_NONBLOCK | O_NOFOLLOW);
     struct stat s;
     if (fd < 0 || fstat(fd, &s) || !S_ISFIFO(s.st_mode) || s.st_uid != getuid()) {
         fprintf(stderr, "Invalid lobby FIFO\n");
         return 1;
     }
+    // Держим канал открытым между подключениями
+    int writer = open(LOBBY, O_WRONLY | O_NONBLOCK | O_NOFOLLOW);
+    if (writer < 0) { perror("open lobby"); return 1; }
     puts("READY");
     fflush(stdout);
     Request request;
@@ -233,6 +242,7 @@ int main(void) {
     for (int i = 0; i < CLIENTS; ++i) {
         if (players[i].pid) close(players[i].fd);
     }
+    close(writer);
     close(fd);
     unlink(LOBBY);
     close(lock);
