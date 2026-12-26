@@ -1,23 +1,23 @@
-package lab2;
+package pizda;
 
 public class Main {
+
     public static void main(String[] args) {
-        ComputerDirector director = new ComputerDirector(new GamingComputerBuilder());
-        Computer gaming = director.construct();
-        System.out.println("--- Игровой компьютер ---");
-        gaming.showSpecs();
-        director.getBuilder().showProgress();
+        ElectricTrain etalon = new ElectricTrain("001", "Siemens", 2020, "Ласточка", "Москва - Тула");
+        etalon.addWagon(new Wagon("1", "Siemens", 2020, 100, true));
+        etalon.addWagon(new Wagon("2", "Siemens", 2020, 100, true));
+        etalon.addWagon(new Wagon("3", "Siemens", 2020, 100, false));
 
-        director.setBuilder(new OfficeComputerBuilder());
-        Computer office = director.construct();
-        System.out.println("--- Офисный компьютер ---");
-        office.showSpecs();
-        System.out.println("Игровой: " + office.isGaming());
+        ElectricTrain firstCopy = etalon.copy();
+        firstCopy.setNumber("002");
 
-        Computer minimal = director.constructMinimal();
-        System.out.println("--- Минимальная сборка ---");
-        minimal.showSpecs();
+        ElectricTrain secondCopy = etalon.copy();
+        secondCopy.setNumber("003");
+        secondCopy.setRoute("Москва - Калуга");
+        secondCopy.addWagon(new Wagon("4", "Siemens", 2021, 100, true));
 
-        director.showStatistics();
+        System.out.print(etalon.describe());
+        System.out.print(firstCopy.describe());
+        System.out.print(secondCopy.describe());
     }
 }
