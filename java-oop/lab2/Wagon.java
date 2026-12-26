@@ -1,4 +1,4 @@
-package pizda;
+package lab2;
 
 public class Wagon extends RollingStock {
 
